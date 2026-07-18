@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Causal Analysis for Forecasting Model Explainability — Research Survey</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-secondary: #555;
+    --border: #e2e2e2;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --tag-foundational: #dcfce7;
+    --tag-foundational-text: #166534;
+    --tag-survey: #dbeafe;
+    --tag-survey-text: #1e40af;
+    --tag-method: #fef3c7;
+    --tag-method-text: #92400e;
+    --tag-tool: #fce7f3;
+    --tag-tool-text: #9d174d;
+    --tag-benchmark: #ede9fe;
+    --tag-benchmark-text: #5b21b6;
+    --tag-application: #e0f2fe;
+    --tag-application-text: #075985;
+    --tag-curated: #f0fdf4;
+    --tag-curated-text: #14532d;
+    --tag-platform: #fff7ed;
+    --tag-platform-text: #9a3412;
+    --tag-repo: #f5f5f5;
+    --tag-repo-text: #404040;
+    --code-bg: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Header */
+  header {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #0f172a;
+    margin-bottom: .75rem;
+  }
+
+  header .goal {
+    color: var(--text-secondary);
+    font-size: .95rem;
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  header .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    font-size: .8rem;
+    color: var(--text-secondary);
+  }
+
+  header .meta span {
+    background: var(--code-bg);
+    padding: .25rem .6rem;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* TOC */
+  nav.toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  nav.toc h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: .75rem;
+    color: #0f172a;
+  }
+
+  nav.toc ol {
+    list-style: none;
+    counter-reset: toc;
+  }
+
+  nav.toc ol li {
+    counter-increment: toc;
+    margin-bottom: .35rem;
+  }
+
+  nav.toc ol li::before {
+    content: counter(toc) ".";
+    font-weight: 600;
+    color: var(--accent);
+    margin-right: .5rem;
+    font-size: .85rem;
+  }
+
+  nav.toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: .92rem;
+  }
+
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* Sections */
+  section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  section h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0f172a;
+    padding-bottom: .75rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Entries */
+  article.entry {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  article.entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  article.entry h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: .5rem;
+  }
+
+  article.entry h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: .4rem;
+  }
+
+  article.entry .meta-line {
+    font-size: .85rem;
+    color: var(--text-secondary);
+    margin-bottom: .35rem;
+  }
+
+  article.entry .meta-line strong {
+    color: #334155;
+  }
+
+  article.entry p {
+    margin-bottom: .5rem;
+  }
+
+  article.entry a {
+    color: var(--accent);
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  article.entry a:hover { text-decoration: underline; }
+
+  /* Tags */
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
+
+  .tag {
+    font-size: .72rem;
+    font-weight: 600;
+    padding: .15rem .55rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+
+  .tag-foundational { background: var(--tag-foundational); color: var(--tag-foundational-text); }
+  .tag-survey { background: var(--tag-survey); color: var(--tag-survey-text); }
+  .tag-method { background: var(--tag-method); color: var(--tag-method-text); }
+  .tag-tool { background: var(--tag-tool); color: var(--tag-tool-text); }
+  .tag-benchmark { background: var(--tag-benchmark); color: var(--tag-benchmark-text); }
+  .tag-application { background: var(--tag-application); color: var(--tag-application-text); }
+  .tag-curated-list { background: var(--tag-curated); color: var(--tag-curated-text); }
+  .tag-platform { background: var(--tag-platform); color: var(--tag-platform-text); }
+  .tag-repo { background: var(--tag-repo); color: var(--tag-repo-text); }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: .75rem 0 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: .6rem .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--code-bg);
+    font-weight: 700;
+    color: #334155;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  /* Code / inline code */
+  code {
+    background: var(--code-bg);
+    padding: .12rem .4rem;
+    border-radius: 4px;
+    font-size: .88em;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  /* Gaps numbered list */
+  ol.gaps { padding-left: 1.5rem; }
+
+  ol.gaps li {
+    margin-bottom: 1rem;
+    padding-left: .25rem;
+  }
+
+  ol.gaps li strong {
+    display: block;
+    margin-bottom: .2rem;
+  }
+
+  /* Sub-headings within sections */
+  .sub-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #334155;
+    margin: 1.5rem 0 1rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* HR replacement */
+  hr.entry-sep {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* Long-form text blocks */
+  .note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    margin: .75rem 0;
+    font-size: .88rem;
+    color: #78350f;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: .82rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .container { padding: 1rem .75rem 2rem; }
+    header { padding: 1.25rem 1rem; }
+    header h1 { font-size: 1.35rem; }
+    section { padding: 1.25rem 1rem; }
+    nav.toc { padding: 1rem; }
+    table { font-size: .78rem; }
+    th, td { padding: .4rem .5rem; }
+    .hide-mobile { display: none; }
+  }
+
+  /* Print */
+  @media print {
+    body { background: #fff; }
+    .container { max-width: 100%; }
+    section, header, nav.toc { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Causal Analysis for Forecasting Model Explainability<br>Research Survey</h1>
+  <p class="goal">A comprehensive catalog of research papers, open-source libraries, GitHub repositories, and tools at the intersection of causal analysis and forecasting model explainability.</p>
+  <div class="meta">
+    <span>📅 2026-07-18</span>
+    <span>✅ Complete</span>
+    <span>📄 71 Entries</span>
+    <span>🔍 4 Surveys</span>
+    <span>🧪 33 Methods</span>
+    <span>🛠 29 Tools</span>
+    <span>📊 7 Benchmarks</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Foundational Papers</a></li>
+    <li><a href="#s2">Causal Discovery Methods for Time Series</a></li>
+    <li><a href="#s3">Intervention-Based &amp; Counterfactual Explanations</a></li>
+    <li><a href="#s4">Attribution &amp; Decomposition Methods</a></li>
+    <li><a href="#s5">Open-Source Libraries</a></li>
+    <li><a href="#s6">GitHub Repositories &amp; Tools</a></li>
+    <li><a href="#s7">Research Groups &amp; Key Authors</a></li>
+    <li><a href="#s8">Gaps &amp; Open Problems</a></li>
+  </ol>
+</nav>
+
+<!-- SECTION 1 -->
+<section id="s1">
+<h2>1. Foundational Papers</h2>
+
+<article class="entry">
+<h3>Granger Causality: A Review and Recent Advances</h3>
+<div class="meta-line"><strong>Authors:</strong> Ali Shojaie, Emily B. Fox &nbsp;|&nbsp; <strong>Year:</strong> 2022 &nbsp;|&nbsp; <strong>Journal:</strong> Annual Review of Statistics and Its Application, Vol. 9, pp. 289–319</div>
+<div class="meta-line"><a href="https://doi.org/10.1146/annurev-statistics-040120-010930">https://doi.org/10.1146/annurev-statistics-040120-010930</a></div>
+<div class="tags"><span class="tag tag-foundational">foundational</span><span class="tag tag-survey">survey</span></div>
+<p>The definitive modern survey of Granger causality. Covers the full arc from Granger's seminal 1969 paper through network Granger causality, lag selection, non-stationary VAR models, and recent advances including discrete-valued series, nonlinear dynamics with deep neural networks, sub-sampled and mixed-frequency time series, and high-dimensional penalized estimation. Essential reading for understanding the linear-VAR foundations that underpin most causal forecasting work.</p>
+</article>
+
+<article class="entry">
+<h3>Investigating Causal Relations by Econometric Models and Cross-Spectral Methods</h3>
+<div class="meta-line"><strong>Authors:</strong> Clive W.J. Granger &nbsp;|&nbsp; <strong>Year:</strong> 1969 &nbsp;|&nbsp; <strong>Journal:</strong> Econometrica, Vol. 37, No. 3, pp. 424–438</div>
+<div class="meta-line"><a href="https://doi.org/10.2307/1912791">https://doi.org/10.2307/1912791</a></div>
+<div class="tags"><span class="tag tag-foundational">foundational</span></div>
+<p>The paper that originated Granger causality. Defines causality in terms of predictability: if past values of X improve forecasts of Y beyond past values of Y alone, X "Granger-causes" Y. While not equating to structural causality, this framework launched the econometric time-series causality literature and remains the most widely used causal concept in forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>Causality: Models, Reasoning, and Inference</h3>
+<div class="meta-line"><strong>Authors:</strong> Judea Pearl &nbsp;|&nbsp; <strong>Year:</strong> 2000 (2nd ed. 2009) &nbsp;|&nbsp; <strong>Publisher:</strong> Cambridge University Press</div>
+<div class="meta-line"><a href="https://doi.org/10.1017/CBO9780511803161">https://doi.org/10.1017/CBO9780511803161</a></div>
+<div class="tags"><span class="tag tag-foundational">foundational</span></div>
+<p>Pearl's comprehensive framework for causal reasoning — structural causal models (SCMs), the do-calculus, counterfactuals, and causal diagrams. Though not specific to time series, this is the foundational text for intervention-based causal reasoning. The three-step counterfactual procedure (abduction → action → prediction) is the basis for intervention-based forecasting explanations.</p>
+</article>
+
+<article class="entry">
+<h3>Detecting Causality in Complex Ecosystems</h3>
+<div class="meta-line"><strong>Authors:</strong> George Sugihara, Robert May, Hao Ye, Chih-hao Hsieh, Ethan Deyle, Michael Fogarty, Stephan Munch &nbsp;|&nbsp; <strong>Year:</strong> 2012</div>
+<div class="meta-line"><strong>Journal:</strong> Science, Vol. 338, Issue 6106, pp. 496–500</div>
+<div class="meta-line"><a href="https://doi.org/10.1126/science.1227079">https://doi.org/10.1126/science.1227079</a></div>
+<div class="tags"><span class="tag tag-foundational">foundational</span><span class="tag tag-method">method</span></div>
+<p>Introduced Convergent Cross Mapping (CCM), a model-free method for detecting causality in nonlinear dynamical systems where Granger causality fails. Based on Takens' Embedding Theorem, the key insight is: if X causes Y, information about X is encoded in Y's dynamics and can be recovered via cross-mapping. Foundational for nonlinear causal discovery in time series, especially in ecology, climate, and finance.</p>
+</article>
+
+<article class="entry">
+<h3>Inferring causation from time series in Earth system sciences</h3>
+<div class="meta-line"><strong>Authors:</strong> Jakob Runge, Sebastian Bathiany, Erik Bollt, et al. &nbsp;|&nbsp; <strong>Year:</strong> 2019</div>
+<div class="meta-line"><strong>Journal:</strong> Nature Communications, Vol. 10, Article 2553</div>
+<div class="meta-line"><a href="https://doi.org/10.1038/s41467-019-10105-3">https://doi.org/10.1038/s41467-019-10105-3</a></div>
+<div class="tags"><span class="tag tag-foundational">foundational</span><span class="tag tag-method">method</span></div>
+<p>Introduces PCMCI (PC algorithm + Momentary Conditional Independence), a constraint-based causal discovery method tailored for time series. Addresses the autocorrelation problem that plagues standard PC algorithm on temporal data through a two-stage procedure: condition selection (PC₁) followed by momentary conditional independence (MCI) testing. Widely adopted in climate science, neuroscience, and increasingly in economics.</p>
+</article>
+
+<article class="entry">
+<h3>Survey and Evaluation of Causal Discovery Methods for Time Series</h3>
+<div class="meta-line"><strong>Authors:</strong> Karim Assaad, Emilie Devijver, Eric Gaussier &nbsp;|&nbsp; <strong>Year:</strong> 2022</div>
+<div class="meta-line"><strong>Journal:</strong> Journal of Artificial Intelligence Research (JAIR), Vol. 73</div>
+<div class="meta-line"><a href="https://hal.science/MIAI/hal-03765355v1">https://hal.science/MIAI/hal-03765355v1</a></div>
+<div class="tags"><span class="tag tag-survey">survey</span></div>
+<p>The most comprehensive time-series-only causal discovery survey. Organizes methods into seven families: Granger causality, constraint-based, noise-based, score-based, logic-based, topology-based, and difference-based approaches. Key conclusion: no single method is universally optimal — each relies on assumptions that may or may not hold. Includes experimental evaluations on both artificial and real datasets.</p>
+</article>
+
+<article class="entry">
+<h3>A Survey on Causal Discovery Methods for I.I.D. and Time Series Data</h3>
+<div class="meta-line"><strong>Authors:</strong> Uzma Hasan, Md. Osman Gani, Emon Hossain &nbsp;|&nbsp; <strong>Year:</strong> 2023</div>
+<div class="meta-line"><strong>Journal:</strong> Transactions on Machine Learning Research (TMLR)</div>
+<div class="meta-line"><a href="https://ar5iv.labs.arxiv.org/html/2303.15027">https://ar5iv.labs.arxiv.org/html/2303.15027</a></div>
+<div class="tags"><span class="tag tag-survey">survey</span></div>
+<p>The broadest causal discovery survey, covering both i.i.d. and time-series data across seven method families: constraint-based, score-based, FCM-based, hybrid, continuous optimization, prior knowledge-based, and miscellaneous. Includes coverage of benchmark datasets, evaluation metrics (SHD, F1, precision/recall on edges), open-source tools, and empirical performance comparisons.</p>
+</article>
+</section>
+
+<!-- SECTION 2 -->
+<section id="s2">
+<h2>2. Causal Discovery Methods for Time Series</h2>
+
+<article class="entry">
+<h3>PCMCI &amp; PCMCI⁺ — Constraint-Based Discovery with Autocorrelation Control</h3>
+<div class="meta-line"><strong>Authors:</strong> Jakob Runge, Peer Nowack, Marlene Kretschmer, et al. &nbsp;|&nbsp; <strong>Year:</strong> 2019 (PCMCI), 2020 (PCMCI⁺)</div>
+<div class="meta-line"><a href="https://doi.org/10.1038/s41467-019-10105-3">PCMCI</a> &nbsp;|&nbsp; <a href="https://doi.org/10.1126/sciadv.aau4996">PCMCI⁺</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p><strong>PCMCI</strong> solves the fundamental problem of applying constraint-based causal discovery (PC algorithm) to time series: autocorrelation causes cascading false positives and negatives. The two-stage approach first identifies relevant parent sets (PC₁ condition selection), then tests each link while conditioning on parents of both source and target variables (MCI test). <strong>PCMCI⁺</strong> extends this to handle contemporaneous (instantaneous) causal links, producing a partially directed graph. Implemented in the <code>tigramite</code> Python library.</p>
+<p>Key assumptions: Causal Markov condition, faithfulness, causal sufficiency, stationarity, no cycles (feedback resolved through time lags).</p>
+</article>
+
+<article class="entry">
+<h3>Convergent Cross Mapping (CCM) &amp; Extensions</h3>
+<div class="meta-line"><strong>Authors:</strong> Sugihara et al. (2012); extensions by multiple groups</div>
+<div class="meta-line"><a href="https://doi.org/10.1126/science.1227079">https://doi.org/10.1126/science.1227079</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>CCM detects causality by testing whether one variable's dynamics encode recoverable information about another. Unlike Granger causality, it does not require linearity or separability — it works on nonlinear, non-separable systems.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Extension</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>Time-Delayed CCM</strong></td><td>Identifies causal lag structure</td></tr>
+<tr><td><strong>Partial Cross Mapping (PCM)</strong></td><td>Disentangles direct from indirect causation</td></tr>
+<tr><td><strong>Cross Mapping Cardinality (CMC)</strong></td><td>Detects time-varying causal links</td></tr>
+<tr><td><strong>Multispatial CCM</strong></td><td>Reconstructs dynamics from spatially replicated time series</td></tr>
+<tr><td><strong>Cross-Mapping Coherence</strong></td><td>Extends CCM to frequency domain</td></tr>
+</tbody>
+</table>
+</div>
+<p>Implementations: R package <code>tEDM</code> (CRAN), Python <code>causal-ccm</code> (PyPI). Best suited for nonlinear dynamical systems (ecology, climate, neuroscience); can fail for strongly asymmetrically coupled systems.</p>
+</article>
+
+<article class="entry">
+<h3>Time-Aware PC Algorithm (TPC) &amp; Consistent PC for Time Series</h3>
+<div class="meta-line"><strong>Authors:</strong> Assaad, Devijver, Gaussier (TPC); Miersch et al. (consistent PC for ρ-mixing processes) &nbsp;|&nbsp; <strong>Year:</strong> 2021–2023</div>
+<div class="meta-line"><a href="https://ar5iv.labs.arxiv.org/html/2210.09038">https://ar5iv.labs.arxiv.org/html/2210.09038</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Extends the PC algorithm with theoretical consistency guarantees for dependent (time-series) data under ρ-mixing conditions, which cover common models including VARMA and linear processes. The Time-Aware PC (TPC) variant transforms the time series before applying PC to achieve consistency. Implementation available in Salesforce's <code>causalai</code> library.</p>
+</article>
+
+<article class="entry">
+<h3>Deep Learning for Granger Causality (2023–2024)</h3>
+
+<h4>Sparse Attention Transformer for Granger Causality</h4>
+<div class="meta-line"><strong>Authors:</strong> Mahesh, Vashisht, Lakshminarayanan (IIT Madras) &nbsp;|&nbsp; <strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Venue:</strong> ACM IKDD CODS-COMAD 2024</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2411.13264">https://arxiv.org/abs/2411.13264</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Two-stage attention mechanism: temporal attention identifies important past time steps, inter-variable attention captures causal relationships between variables. No fixed lag required — the model learns contextual importance. Outperforms VAR-based Granger on synthetic benchmarks (AUC-ROC 0.70–0.78 vs. 0.47–0.67).</p>
+
+<h4>Granger Causality KAN (GC-KAN)</h4>
+<div class="meta-line"><strong>Authors:</strong> Lin, Ren, Barucca, Aste (UCL) &nbsp;|&nbsp; <strong>Year:</strong> 2024</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2412.15373">https://arxiv.org/abs/2412.15373</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Replaces MLPs with Kolmogorov-Arnold Networks for nonlinear Granger causality. KANs use learnable univariate spline functions instead of linear weights, with a proximal operator that forces irrelevant inputs to exact zero. Demonstrates superior sparse causal discovery in high-dimensional settings, validated on linear VAR and chaotic Lorenz-96 systems.</p>
+
+<h4>CNN-Based Granger Causality</h4>
+<div class="meta-line"><strong>Authors:</strong> Sahinoglu, Topalli, Topalli &nbsp;|&nbsp; <strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Journal:</strong> Journal of Intelligent Manufacturing</div>
+<div class="meta-line"><a href="https://www.semanticscholar.org/paper/Discovering-Granger-causality-with-convolutional-Sahinoglu-Topalli/e663a5e3e2a58e5f4444ce83bd5ae4118b8e863d">Semantic Scholar</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Uses CNN kernel weights directly as Granger causality coefficients to identify unidirectional causality between a target variable and others. Particularly suited for industrial and manufacturing time-series applications.</p>
+</article>
+
+<article class="entry">
+<h3>Neural Granger Causality with Latent Confounders</h3>
+<div class="meta-line"><strong>Author:</strong> Yin, Z. (UCL) &nbsp;|&nbsp; <strong>Year:</strong> 2024</div>
+<div class="meta-line"><a href="https://discovery.ucl.ac.uk/id/eprint/10197828/">https://discovery.ucl.ac.uk/id/eprint/10197828/</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Addresses the critical problem of unobserved confounders in Granger causal discovery. Develops a neural network architecture that explicitly models latent confounders, demonstrating that accounting for unobserved variables improves both causal identification and forecasting accuracy.</p>
+</article>
+
+<article class="entry">
+<h3>LiNGAM for Time Series (VAR-LiNGAM)</h3>
+<div class="meta-line"><strong>Authors:</strong> Shimizu, Hoyer, Hyvärinen, Kerminen &nbsp;|&nbsp; <strong>Year:</strong> 2006 (LiNGAM); 2010 (VAR-LiNGAM)</div>
+<div class="meta-line"><a href="https://www.cs.helsinki.fi/group/neuroinf/lingam/">https://www.cs.helsinki.fi/group/neuroinf/lingam/</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-foundational">foundational</span></div>
+<p>LiNGAM (Linear Non-Gaussian Acyclic Model) identifies causal directions by exploiting non-Gaussianity of residuals. The VAR-LiNGAM extension applies this to time series, identifying both instantaneous and lagged causal effects without requiring pre-specified time ordering. Assumes linear causal relations with non-Gaussian error terms. Implemented in <code>causal-learn</code> and <code>lingam</code> Python packages.</p>
+</article>
+
+<article class="entry">
+<h3>CausalNex: Structural Causal Models with Bayesian Networks</h3>
+<div class="meta-line"><strong>Authors / Maintainer:</strong> Salesforce / QuantumBlack (McKinsey) &nbsp;|&nbsp; <strong>Year:</strong> 2020–ongoing</div>
+<div class="meta-line"><a href="https://github.com/quantumblacklabs/causalnex">https://github.com/quantumblacklabs/causalnex</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-tool">tool</span></div>
+<p>Combines Bayesian Networks with structural causal models for causal discovery and what-if analysis. Originally designed for non-temporal settings but extensible to time series through temporal node modeling. Uses NOTEARS (continuous optimization) for DAG learning. Provides visualization tools for causal graphs.</p>
+</article>
+
+<article class="entry">
+<h3>NOTEARS — DAG Learning via Continuous Optimization</h3>
+<div class="meta-line"><strong>Authors:</strong> Zheng, Aragam, Ravikumar, Xing &nbsp;|&nbsp; <strong>Year:</strong> 2018 &nbsp;|&nbsp; <strong>Venue:</strong> NeurIPS 2018</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/1803.01422">https://arxiv.org/abs/1803.01422</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Reformulates the combinatorial DAG learning problem as a continuous optimization over real matrices with a differentiable acyclicity constraint. Enables gradient-based causal discovery, dramatically faster than combinatorial search. Foundation for many modern causal discovery methods including DYNOTEARS (dynamic/time-series extension).</p>
+</article>
+</section>
+
+<!-- SECTION 3 -->
+<section id="s3">
+<h2>3. Intervention-Based &amp; Counterfactual Explanations</h2>
+
+<article class="entry">
+<h3>DoFlow: Causal Generative Flows for Interventional and Counterfactual Time-Series Prediction</h3>
+<div class="meta-line"><strong>Authors:</strong> Wu, Qiu, Xie &nbsp;|&nbsp; <strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2511.02137">https://arxiv.org/abs/2511.02137</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>A flow-based generative model defined over a causal DAG that unifies observational, interventional, and counterfactual forecasting for multivariate time series. Uses continuous normalizing flows (CNFs) and explicitly models an SCM at each time step. Interventional queries take the form P(X<sub>τ+1:T</sub> | x<sub>1:τ</sub>, do(X<sub>I</sub> := γ<sub>I</sub>)), while counterfactual queries follow the abduction-action-prediction procedure. This bridges classical do-calculus reasoning with modern deep generative time-series models. One of the most complete frameworks for integrating Pearl's causal hierarchy with forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>CausalTimePrior: Interventional Time Series Priors for Causal Foundation Models</h3>
+<div class="meta-line"><strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2603.11090">https://arxiv.org/abs/2603.11090</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Generates synthetic temporal SCMs with paired observational and interventional data to train Prior-Fitted Networks (PFNs). The trained model performs in-context causal effect estimation — predicting outcomes under interventions for previously unseen time-series systems without retraining. A significant step toward general-purpose causal forecasting models.</p>
+</article>
+
+<article class="entry">
+<h3>CausalLongPFN: Causal Longitudinal Prior-Fitted Networks for Counterfactual Outcome Prediction</h3>
+<div class="meta-line"><strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2606.05797">https://arxiv.org/abs/2606.05797</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Trains a Prior-Fitted Network entirely on synthetic episodes sampled from a broad prior over temporal SCMs, including treatment-confounder feedback, nonlinear dynamics, delayed effects, and regime changes. At test time, the frozen model performs zero-shot counterfactual outcome prediction under planned treatment sequences, competitive with domain-trained baselines on cancer, HIV, and ICU benchmarks.</p>
+</article>
+
+<article class="entry">
+<h3>Compositional Dynamic Modelling for Counterfactual Prediction in Multivariate Time Series</h3>
+<div class="meta-line"><strong>Authors:</strong> Li, Tierney, Hellmayr, West &nbsp;|&nbsp; <strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Journal:</strong> Applied Stochastic Models in Business and Industry</div>
+<div class="meta-line"><a href="https://doi.org/10.1002/asmb.2908">https://doi.org/10.1002/asmb.2908</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Develops sequential Bayesian analysis of multivariate dynamic models for counterfactual prediction. Key innovations include outcome-adaptive modelling that monitors and responds to post-intervention changes in time series, and time-varying parameter models that enable routine exploration of post-intervention counterfactual analyses. Demonstrated on a retail case study forecasting revenue following marketing interventions. Particularly relevant for business users making intervention-based forecasts.</p>
+</article>
+
+<article class="entry">
+<h3>DeepProbCP: Probabilistic Causal Effect Estimation with Global Neural Network Forecasting Models</h3>
+<div class="meta-line"><strong>Authors:</strong> Grecov et al. &nbsp;|&nbsp; <strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Journal:</strong> IEEE Transactions on Neural Networks and Learning Systems</div>
+<div class="meta-line"><a href="https://pubmed.ncbi.nlm.nih.gov/35853064/">https://pubmed.ncbi.nlm.nih.gov/35853064/</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Recasts causal effect estimation as counterfactual prediction by estimating the full counterfactual probability distribution (not just a point forecast). Uses global autoregressive RNNs with quantile functions trained on stacked univariate time series to produce spline-based counterfactual distributions. Critical advantage: captures distributional effects of interventions (changes in variance, tail risk) that mean-based counterfactual methods miss.</p>
+</article>
+
+<article class="entry">
+<h3>CausalImpact: Inferring Causal Impact Using Bayesian Structural Time-Series Models</h3>
+<div class="meta-line"><strong>Authors:</strong> Kay H. Brodersen, Fabian Gallusser, Jim Koehler, Nicolas Remy, Steven L. Scott &nbsp;|&nbsp; <strong>Year:</strong> 2015</div>
+<div class="meta-line"><strong>Journal:</strong> Annals of Applied Statistics, Vol. 9, pp. 247–274</div>
+<div class="meta-line"><a href="https://research.google/pubs/pub41854/">https://research.google/pubs/pub41854/</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-tool">tool</span></div>
+<p>Constructs a synthetic counterfactual (what would have happened without the intervention) using control time series and a Bayesian structural time-series model with spike-and-slab priors for variable selection. Estimates causal effect as the difference between observed and predicted post-intervention values with full posterior uncertainty. One of the most widely used practical tools for intervention-based forecasting explanations. Used extensively in marketing (campaign impact), policy evaluation, and business analytics.</p>
+</article>
+
+<article class="entry">
+<h3>Forecasting Causal Effects of Interventions versus Predicting Future Outcomes</h3>
+<div class="meta-line"><strong>Authors:</strong> Gische, West &nbsp;|&nbsp; <strong>Year:</strong> 2021</div>
+<div class="meta-line"><a href="https://www.semanticscholar.org/paper/Forecasting-Causal-Effects-of-Interventions-versus-Gische-West/657624576e359bcea2443fb2f2217062199d3fdb">Semantic Scholar</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-foundational">foundational</span></div>
+<p>Articulates the fundamental distinction between standard time-series forecasting (extrapolating past trends) and causal forecasting (predicting outcomes under interventions). Standard models like ARIMA/VAR cannot reliably predict under novel interventions because interventions change the data-generating process. SCMs overcome this by modeling invariant structural relationships. Essential conceptual foundation for intervention-based forecasting explainability.</p>
+</article>
+
+<article class="entry">
+<h3>SCGRN: Spatiotemporal Causal Graph Reasoning Network</h3>
+<div class="meta-line"><strong>Year:</strong> 2026 &nbsp;|&nbsp; <strong>Journal:</strong> International Journal of Forecasting</div>
+<div class="meta-line"><a href="https://doi.org/10.1016/j.ijforecast.2026.01.004">https://doi.org/10.1016/j.ijforecast.2026.01.004</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Integrates differentiable causal discovery with graph neural networks to simultaneously learn causal graphs among variables, model spatial spillovers and temporal dynamics, and simulate policy intervention effects via do-operations on the learned causal graph. Demonstrated on regional economic development modeling but applicable to any spatiotemporal forecasting domain.</p>
+</article>
+
+<article class="entry">
+<h3>Improving Causal Feasibility in Counterfactual Explanations for Multivariate Time Series</h3>
+<div class="meta-line"><strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Journal:</strong> IEEE Access</div>
+<div class="meta-line"><a href="https://doi.org/10.1109/ACCESS.2024.3362325">https://doi.org/10.1109/ACCESS.2024.3362325</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Extends gradient-based counterfactual methods for multivariate time series by incorporating temporal SCMs. Uses a dual loss formulation: standard proximity loss for static/dynamic exogenous variables, and a causal distance loss that aligns perturbations with the structural equations for endogenous variables. Improves causal feasibility by up to 26.7% with minimal proximity trade-offs.</p>
+</article>
+
+<article class="entry">
+<h3>MASCOTS: Model-Agnostic Symbolic Counterfactual Explanations for Time Series</h3>
+<div class="meta-line"><strong>Authors:</strong> Pludowski, Spinnato, et al. &nbsp;|&nbsp; <strong>Year:</strong> 2025 &nbsp;|&nbsp; <strong>Venue:</strong> ECML PKDD 2025</div>
+<div class="meta-line"><a href="https://doi.org/10.1007/978-3-032-06078-5_6">https://doi.org/10.1007/978-3-032-06078-5_6</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>A fully model-agnostic counterfactual explanation method operating in a symbolic feature space using Bag-of-Receptive-Fields (BoRF) with Symbolic Aggregate Approximation (SAX). Makes no assumptions about the black-box model's internal structure, works on univariate and multivariate time series, and generates explanations expressible visually, in natural language, or through semantic representations. Significantly improves interpretability and sparsity. Designed for classification but the symbolic counterfactual generation approach could be adapted for forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>Understanding the European Energy Crisis through Structural Causal Models</h3>
+<div class="meta-line"><strong>Authors:</strong> Thumm, et al. &nbsp;|&nbsp; <strong>Year:</strong> 2026 &nbsp;|&nbsp; <strong>Journal:</strong> Nature Communications</div>
+<div class="meta-line"><a href="https://doi.org/10.1038/s41467-026-75433-7">https://doi.org/10.1038/s41467-026-75433-7</a></div>
+<div class="tags"><span class="tag tag-application">application</span><span class="tag tag-method">method</span></div>
+<p>A real-world application of SCMs to explain energy price dynamics. Combines nonlinear gradient-boosted trees with causal graphs and Shapley Flow values to quantify direct and indirect causal effects, showing how root causes (weather, policy changes, generation mix) propagate through interconnected energy systems. Demonstrates the practical value of causal explanation for complex forecasting problems.</p>
+</article>
+
+<article class="entry">
+<h3>Counterfactual Predictions in Shared Markets: Global Forecasting with Deep Learning and Spillovers</h3>
+<div class="meta-line"><strong>Authors:</strong> Grecov, Ackermann, Bergmeir &nbsp;|&nbsp; <strong>Year:</strong> 2024</div>
+<div class="meta-line"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4830726">https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4830726</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Extends global forecasting to shared markets with spillover effects using high-dimensional time series with cross-correlations. Estimates counterfactuals via autoregressive RNNs with parameter sharing, then tests treatment effects statistically. Addresses the practical challenge of SUTVA violations (spillover effects) in business forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>DoWhy + EconML: Causal Effect Estimation Pipeline</h3>
+<div class="meta-line"><strong>Maintainers:</strong> PyWhy Community (Microsoft Research) &nbsp;|&nbsp; <strong>Year:</strong> 2020–ongoing</div>
+<div class="meta-line"><a href="https://www.pywhy.org/dowhy/">DoWhy</a> &nbsp;|&nbsp; <a href="https://www.pywhy.org/EconML/">EconML</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>DoWhy provides a four-step causal inference framework (model → identify → estimate → refute) with explicit causal graph specification. EconML provides state-of-the-art estimators (DML, CausalForestDML, metalearners) for heterogeneous treatment effects. The two libraries integrate: DoWhy wraps EconML estimators with causal identification and refutation; EconML's DoWhyWrapper enables graph-based refutation of EconML estimates.</p>
+<div class="note"><strong>Limitation for forecasting:</strong> Neither library has native time-series support (no lag structures, seasonality, temporal autocorrelation). Time-series data must be adapted into cross-sectional format. Best used alongside PCMCI or Granger causality frameworks for temporal discovery.</div>
+</article>
+
+<article class="entry">
+<h3>Bayesian Structural Time Series (BSTS) Package</h3>
+<div class="meta-line"><strong>Maintainers:</strong> Steven L. Scott (Google) &nbsp;|&nbsp; <strong>Year:</strong> 2014–ongoing</div>
+<div class="meta-line"><a href="https://cran.r-project.org/package=bsts">https://cran.r-project.org/package=bsts</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>R package implementing Bayesian structural time-series models with spike-and-slab priors, Kalman filtering, and Markov chain Monte Carlo. The foundation for CausalImpact and widely used for intervention analysis and counterfactual forecasting in business and economics. Supports local level, local linear trend, seasonality, and regression components with Bayesian model averaging over covariates.</p>
+</article>
+</section>
+
+<!-- SECTION 4 -->
+<section id="s4">
+<h2>4. Attribution &amp; Decomposition Methods</h2>
+
+<article class="entry">
+<h3>ShapTime: A General XAI Approach for Explainable Time Series Forecasting</h3>
+<div class="meta-line"><strong>Authors:</strong> Zhang et al. (St. Petersburg University) &nbsp;|&nbsp; <strong>Year:</strong> 2023</div>
+<div class="meta-line"><a href="https://pureportal.spbu.ru/en/publications/shaptime">https://pureportal.spbu.ru/en/publications/shaptime</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>A general XAI framework based on Shapley values specifically designed for forecasting. Unlike standard SHAP roughly applied to time series, ShapTime provides stable explanations in the temporal dimension — reflecting the importance of time steps themselves. A key innovation: explanation results are used to actively improve forecasting performance, achieving average improvements of 18% (Boosting), 20% (RNN), and 35% (Bi-RNN) across five real-world datasets. Includes FI-SHAP, a hybrid mechanism combining model-agnostic SHAP with model-specific feature importance.</p>
+</article>
+
+<article class="entry">
+<h3>Vector SHAP Values for Machine Learning Time Series Forecasting</h3>
+<div class="meta-line"><strong>Authors:</strong> Choi, Shin, Shin &nbsp;|&nbsp; <strong>Year:</strong> 2025 &nbsp;|&nbsp; <strong>Journal:</strong> Journal of Forecasting</div>
+<div class="meta-line"><a href="https://doi.org/10.1002/for.3220">https://doi.org/10.1002/for.3220</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Measures the contribution of the entire vector of lags of each predictor variable rather than individual lags. Groups all temporal instances of a variable (e.g., all lags of "Interest Rates") into one entity for Shapley permutation. Benefits: faster computation, reduced sensitivity to sampling proportion, and established theoretical properties. Produces economically meaningful explanations rather than fragmented lag-level attributions.</p>
+</article>
+
+<article class="entry">
+<h3>WindowSHAP: Explaining Time-Series Classifiers Based on Shapley Values</h3>
+<div class="meta-line"><strong>Authors:</strong> Nayebi et al. &nbsp;|&nbsp; <strong>Year:</strong> 2023</div>
+<div class="meta-line"><a href="https://experts.azregents.edu/en/publications/windowshap">https://experts.azregents.edu/en/publications/windowshap</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>A model-agnostic framework partitioning sequences into time windows for Shapley computation. Three variants: Stationary, Sliding, and Dynamic WindowSHAP — with Dynamic WindowSHAP adaptively focusing on the most important time steps. For 120-time-step data, merging 10 adjacent points reduced CPU time by 80% compared to KernelSHAP while producing higher-quality explanations. Applicable to forecasting with window-based adaptation.</p>
+</article>
+
+<article class="entry">
+<h3>ForecastExplainer: Shapley Values via DeepLIFT for Energy Forecasting</h3>
+<div class="meta-line"><strong>Authors:</strong> Shajalal et al. &nbsp;|&nbsp; <strong>Year:</strong> 2024 &nbsp;|&nbsp; <strong>Journal:</strong> Technological Forecasting and Social Change, Vol. 206</div>
+<div class="meta-line"><a href="https://doi.org/10.1016/j.techfore.2024.123456">https://doi.org/10.1016/j.techfore.2024.123456</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Approximates Shapley values using DeepLIFT (Deep Learning Important Features) rather than sampling-based SHAP, dramatically reducing computation time. Maps contribution of different features with time for household energy demand forecasting. Introduces the contribution monotonicity coefficient to evaluate explanation quality. Generates human-centered explanations suitable for non-expert business users.</p>
+</article>
+
+<article class="entry">
+<h3>Asymmetric Shapley Values (ASVs): Incorporating Causal Knowledge</h3>
+<div class="meta-line"><strong>Authors:</strong> Frye, Feige, Rowat &nbsp;|&nbsp; <strong>Year:</strong> 2019</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/1910.06358">https://arxiv.org/abs/1910.06358</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-foundational">foundational</span></div>
+<p>Incorporates causal knowledge into Shapley values by conditioning on pre-specified causal feature groups. In time series settings, enforces temporal ordering — past lags can influence future but not vice versa — preventing explanation fragmentation across correlated temporal features. Distinguishes between direct and indirect effects in attribution. Forms the theoretical basis for causal Shapley approaches in forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>C-SHAP for Time Series: Concept-Level Temporal Explanations</h3>
+<div class="meta-line"><strong>Authors:</strong> Jutte et al. &nbsp;|&nbsp; <strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://www.x-mol.com/paper/1912677224515088384">https://www.x-mol.com/paper/1912677224515088384</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>Adapts SHAP to provide concept-based, high-level temporal explanations rather than low-level point attributions. Uses time-series decomposition to define concepts (trend, seasonality, cycles, residuals) and computes Shapley values over these concepts. More interpretable for business users — explains which temporal pattern drives the forecast rather than which specific time points matter.</p>
+</article>
+
+<article class="entry">
+<h3>Conditional Shapley Values — shapr (R) / shaprpy (Python)</h3>
+<div class="meta-line"><strong>Authors:</strong> Jullum, Olsen, Lachmann, Redelmeier (Norwegian Computing Center) &nbsp;|&nbsp; <strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://github.com/NorskRegnesentral/shapr">GitHub</a> &nbsp;|&nbsp; <a href="https://cran.r-project.org/package=shapr">CRAN</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Properly estimates conditional Shapley values using true conditional expectations, unlike most Shapley libraries that estimate marginal values (ignoring feature dependencies). Includes a specialized <code>explain_forecast()</code> function for time series forecasts handling multiple forecasting horizons, lagged variables, and external regressors. Supports causal/asymmetric Shapley values when temporal-causal ordering is known. Available in R and Python (via shaprpy wrapper).</p>
+</article>
+
+<article class="entry">
+<h3>time_interpret (tint): Unified Temporal XAI Library</h3>
+<div class="meta-line"><strong>Authors:</strong> Enguehard et al. &nbsp;|&nbsp; <strong>Year:</strong> 2023 &nbsp;|&nbsp; <strong>Journal:</strong> arXiv:2306.02968</div>
+<div class="meta-line"><a href="https://github.com/josephenguehard/time_interpret">GitHub</a> &nbsp;|&nbsp; <a href="https://pypi.org/project/time-interpret/">PyPI</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A Python library extending Captum (Meta's PyTorch interpretability library) specifically for time series data. Implements ~17 attribution methods: Temporal Integrated Gradients (TIG), Sequential Integrated Gradients (SIG), BayesKernelShap, BayesLime, DynaMask, ExtremalMask, Temporal Occlusion, Temporal Augmented Occlusion, Retain, Fit, and more. Includes synthetic and real-world benchmarking datasets with both white-box and black-box evaluation metrics.</p>
+</article>
+
+<article class="entry">
+<h3>Forecast Error Variance Decomposition (FEVD)</h3>
+<div class="meta-line"><strong>Origin:</strong> Classical econometrics (Sims, 1980)</div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-foundational">foundational</span></div>
+<p>A classical econometric technique that quantifies the proportion of a variable's forecast uncertainty attributable to different underlying structural shocks. Works within Structural Vector Autoregression (SVAR) models: correlated reduced-form errors are orthogonalized into independent structural shocks using identification assumptions. Horizon-dependent — short-run vs. long-run driver importance can differ dramatically. Widely applied in macroeconomics, finance, and increasingly in climate and energy forecasting.</p>
+</article>
+
+<article class="entry">
+<h3>Conditional Forecast Decomposition — cforecast (R Package)</h3>
+<div class="meta-line"><strong>Authors:</strong> Caspi, Ginker &nbsp;|&nbsp; <strong>Year:</strong> 2026</div>
+<div class="meta-line"><a href="https://cran.r-project.org/package=cforecast">https://cran.r-project.org/package=cforecast</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Implements Kalman filtering framework for scenario analysis in VAR models. Provides Overall Variable Importance and Marginal Variable Importance measures. Enables both ex ante assessment (which assumptions materially affect a forecast) and ex post attribution (which scenario elements drove forecast changes).</p>
+</article>
+
+<article class="entry">
+<h3>Sequential Decomposition and Attribution (SDA) Protocol</h3>
+<div class="meta-line"><strong>Authors:</strong> Liu, Kim (KAIST) &nbsp;|&nbsp; <strong>Year:</strong> 2026 &nbsp;|&nbsp; <strong>Journal:</strong> Knowledge-Based Systems</div>
+<div class="meta-line"><a href="https://doi.org/10.1016/j.knosys.2025.115204">https://doi.org/10.1016/j.knosys.2025.115204</a></div>
+<div class="tags"><span class="tag tag-method">method</span></div>
+<p>A model-agnostic evaluation framework that decomposes temporal inputs into Past (historical observations), Current (most recent state), and Prior (exogenous goal/information) sources. Uses controlled input gating to quantify each source's standalone utility, marginal contributions, and interactions.</p>
+</article>
+
+<article class="entry">
+<h3>XAI for Economic Time Series — Comprehensive Taxonomy</h3>
+<div class="meta-line"><strong>Year:</strong> 2025</div>
+<div class="meta-line"><a href="https://arxiv.org/abs/2512.12506">https://arxiv.org/abs/2512.12506</a></div>
+<div class="tags"><span class="tag tag-survey">survey</span></div>
+<p>The most comprehensive survey on explainability for economic time series. Proposes a systematic taxonomy: propagation-based methods (IG, LRP, DeepLIFT), perturbation/game-theoretic methods (SHAP, LIME, Asymmetric Shapley), and function-based global tools (ALE, PDP). Explicitly connects explainability to causal inference through interventional attributions (Causal Shapley values) and constrained counterfactual reasoning.</p>
+</article>
+
+<article class="entry">
+<h3>Grad-CAM vs. SHAP for Time Series Feature Selection</h3>
+<div class="meta-line"><strong>Authors:</strong> Van Zyl, Ye, Naidoo &nbsp;|&nbsp; <strong>Year:</strong> 2024</div>
+<div class="meta-line"><a href="https://repository.up.ac.za/handle/2263/93161">https://repository.up.ac.za/handle/2263/93161</a></div>
+<div class="tags"><span class="tag tag-method">method</span><span class="tag tag-benchmark">benchmark</span></div>
+<p>Comparative study on national energy demand forecasting using multi-headed CNNs. Key findings: Grad-CAM is computationally more efficient for high-dimensional applications; SHAP is superior at revealing features that degrade forecast accuracy. Both limitations noted — Grad-CAM can include instability-inducing features; SHAP can inaccurately rank significant features under strong temporal dependence.</p>
+</article>
+</section>
+
+<!-- SECTION 5 -->
+<section id="s5">
+<h2>5. Open-Source Libraries</h2>
+<p>Libraries organized by primary use case.</p>
+
+<div class="sub-heading">5.1 Causal Discovery for Time Series</div>
+
+<article class="entry">
+<h3>Tigramite</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> GPL-3.0 &nbsp;|&nbsp; <strong>Version:</strong> 5.2</div>
+<div class="meta-line"><a href="https://github.com/jakobrunge/tigramite">https://github.com/jakobrunge/tigramite</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>The premier library for causal discovery on time-series data. Implements PCMCI, PCMCI+, LPCMCI, RPCMCI (regime-switching), and J-PCMCI+ (joint multi-dataset) algorithms. Supports 10+ conditional independence tests covering linear/nonlinear, continuous/discrete/mixed data. Includes CausalEffects class for non-parametric estimation of direct, total, and mediated causal effects, LinearMediation for pathway analysis, and a Prediction class for sklearn-based forecasting with causal feature selection. MPI parallelization and missing value masks supported. The definitive tool for constraint-based time-series causal discovery.</p>
+</article>
+
+<article class="entry">
+<h3>causal-learn</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> MIT &nbsp;|&nbsp; <strong>Version:</strong> Latest (JMLR 2024)</div>
+<div class="meta-line"><a href="https://github.com/py-why/causal-learn">https://github.com/py-why/causal-learn</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A comprehensive causal discovery library from the py-why ecosystem, serving as the Python translation and extension of the classic Java Tetrad program. Implements six categories: constraint-based (PC, FCI), score-based (GES), FCM-based (LiNGAM, nonlinear), hidden causal representation learning, permutation-based methods, and Granger causality. NeurIPS 2024 poster. Time-series support primarily via Granger causality.</p>
+</article>
+
+<article class="entry">
+<h3>CausalFlow</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Open Source &nbsp;|&nbsp; <strong>Version:</strong> 4.0.0</div>
+<div class="meta-line"><a href="https://github.com/lcastri/causalflow">GitHub</a> &nbsp;|&nbsp; PyPI: <code>py-causalflow</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A unified framework wrapping multiple time-series causal discovery algorithms: F-PCMCI, CAnDOIT, PCMCI/PCMCI+/LPCMCI, DYNOTEARS, TCDF, tsFCI, VarLiNGAM, and J-PCMCI+. The standout method is <strong>CAnDOIT</strong> (2024), which extends LPCMCI to incorporate both observational and interventional time-series data. Includes RandomGraph, a synthetic data generator. Particularly useful when interventional data is available alongside observational time series.</p>
+</article>
+
+<article class="entry">
+<h3>Salesforce CausalAI</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Apache 2.0</div>
+<div class="meta-line"><a href="https://github.com/salesforce/causalai">https://github.com/salesforce/causalai</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Salesforce's causal AI library with dedicated time-series modules. Implements PC algorithm for time series, Granger causality, VAR-LiNGAM, and causal effect estimation. Includes a web-based UI for interactive causal graph exploration. Well-documented with Jupyter notebook tutorials.</p>
+</article>
+
+<article class="entry">
+<h3>Microsoft Causica</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/microsoft/causica">https://github.com/microsoft/causica</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A deep-learning library for end-to-end causal inference built on PyTorch and PyTorch Lightning. Core model is DECI (Deep End-to-end Causal Inference), which jointly learns causal graph structure and functional relationships. Time-series support via the Rhino model with dedicated temporal modules handling both instantaneous and lagged causal effects. Supports interventional and counterfactual queries.</p>
+</article>
+
+<div class="sub-heading">5.2 Causal Effect Estimation</div>
+
+<article class="entry">
+<h3>DoWhy</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/py-why/dowhy">GitHub</a> &nbsp;|&nbsp; PyPI: <code>dowhy</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Microsoft Research's end-to-end causal inference framework. Four-step workflow: Model → Identify → Estimate → Refute. Integrates with EconML for heterogeneous treatment effect estimation.</p>
+<div class="note"><strong>Limitation:</strong> Not natively designed for time series — temporal dependencies must be handled via feature engineering (lagged variables as covariates, panel data structure).</div>
+</article>
+
+<article class="entry">
+<h3>EconML</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/py-why/EconML">GitHub</a> &nbsp;|&nbsp; PyPI: <code>econml</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Microsoft ALICE's library for heterogeneous treatment effect estimation. Key estimators: Double/Debiased Machine Learning (DML), CausalForestDML, LinearDML, S/T/X/DR-Learners, OrthoForest. SHAP integration for feature importance.</p>
+<div class="note"><strong>Limitation:</strong> No native time-series support; best adapted via panel data approaches or feature engineering with lags.</div>
+</article>
+
+<article class="entry">
+<h3>CausalML</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Apache 2.0</div>
+<div class="meta-line"><a href="https://github.com/uber/causalml">GitHub</a> &nbsp;|&nbsp; PyPI: <code>causalml</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Uber's library focused on uplift modeling and heterogeneous treatment effect estimation. Tree-based algorithms (Uplift Tree, Uplift Random Forest), meta-learners (S/T/X/R-learners), and neural network-based methods. Strong on practical business applications (marketing, personalization).</p>
+</article>
+
+<div class="sub-heading">5.3 Intervention Analysis &amp; Counterfactual Forecasting</div>
+
+<article class="entry">
+<h3>CausalImpact (Google)</h3>
+<div class="meta-line"><strong>Language:</strong> R (primary), Python (port) &nbsp;|&nbsp; <strong>License:</strong> Apache 2.0</div>
+<div class="meta-line"><a href="https://github.com/google/CausalImpact">GitHub</a> &nbsp;|&nbsp; PyPI: <code>causalimpact</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>The most widely used practical tool for intervention-based forecasting explanations. Constructs a synthetic counterfactual using Bayesian structural time-series models with spike-and-slab priors. Estimates causal effect with full posterior uncertainty quantification. Used extensively in marketing, policy evaluation, and business analytics.</p>
+</article>
+
+<article class="entry">
+<h3>CImpact (Sanofi)</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Open Source</div>
+<div class="meta-line"><a href="https://github.com/Sanofi-Public/CImpact">https://github.com/Sanofi-Public/CImpact</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A modular causal impact analysis library supporting multiple backends: TensorFlow Probability, Prophet, and Pyro (Variational Inference / HMC). More flexible than single-backend CausalImpact, with better Python integration.</p>
+</article>
+
+<article class="entry">
+<h3>CausalPy</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Apache 2.0</div>
+<div class="meta-line"><a href="https://github.com/pymc-labs/CausalPy">https://github.com/pymc-labs/CausalPy</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A Bayesian-focused library from PyMC Labs for quasi-experimental causal inference. Implements Difference-in-Differences (including staggered adoption), Synthetic Control, and Regression Discontinuity. Built on PyMC for full Bayesian estimation.</p>
+</article>
+
+<article class="entry">
+<h3>BSTS (Bayesian Structural Time Series)</h3>
+<div class="meta-line"><strong>Language:</strong> R &nbsp;|&nbsp; <strong>License:</strong> GPL-3.0</div>
+<div class="meta-line"><a href="https://cran.r-project.org/package=bsts">CRAN: bsts</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>R package by Steven L. Scott (Google) implementing Bayesian structural time-series models with spike-and-slab priors, Kalman filtering, and MCMC. The foundational engine behind CausalImpact. Supports local level, local linear trend, seasonality, and regression components.</p>
+</article>
+
+<div class="sub-heading">5.4 Temporal Explainability (XAI for Time Series)</div>
+
+<article class="entry">
+<h3>time_interpret (tint)</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/josephenguehard/time_interpret">GitHub</a> &nbsp;|&nbsp; PyPI: <code>time-interpret</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A unified Python library extending Captum specifically for time series. Implements ~17 attribution methods: TIG, SIG, BayesKernelShap, BayesLime, DynaMask, ExtremalMask, and more. Includes synthetic and real-world benchmarking datasets with both white-box and black-box evaluation metrics. The most complete single library for temporal XAI.</p>
+</article>
+
+<article class="entry">
+<h3>shapr (R) / shaprpy (Python)</h3>
+<div class="meta-line"><strong>Language:</strong> R, Python wrapper &nbsp;|&nbsp; <strong>License:</strong> Open Source</div>
+<div class="meta-line"><a href="https://github.com/NorskRegnesentral/shapr">GitHub</a> &nbsp;|&nbsp; CRAN: <code>shapr</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Specializes in conditional Shapley values. Includes <code>explain_forecast()</code> for time series, handling multiple forecasting horizons, lagged variables, and external regressors. Supports causal/asymmetric Shapley values when temporal ordering is known. Python access via shaprpy wrapper.</p>
+</article>
+
+<article class="entry">
+<h3>shapFlex</h3>
+<div class="meta-line"><strong>Language:</strong> R &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/nredell/shapFlex">https://github.com/nredell/shapFlex</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>R package for computing asymmetric Shapley values with causal weights, incorporating causal knowledge into model-agnostic explainability. Supports time-series model interpretation with temporal dependence structures.</p>
+</article>
+
+<div class="sub-heading">5.5 Forecasting Libraries with Explainability Features</div>
+
+<article class="entry">
+<h3>aeon</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> BSD-3-Clause</div>
+<div class="meta-line"><a href="https://github.com/aeon-toolkit/aeon">GitHub</a> &nbsp;|&nbsp; PyPI: <code>aeon</code></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>A unified, scikit-learn-compatible toolkit for all time-series ML tasks. Joined numFOCUS as an affiliate project (2024). Provides the forecasting foundation that causal explainability methods operate on top of.</p>
+</article>
+
+<article class="entry">
+<h3>NeuralForecast / StatsForecast / MLForecast (Nixtla)</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> Apache 2.0</div>
+<div class="meta-line"><a href="https://github.com/Nixtla">https://github.com/Nixtla</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Nixtla's trio: StatsForecast (fast statistical models optimized with Numba), NeuralForecast (deep learning — N-BEATS, N-HiTS, Transformers, PatchTST, TiDE), MLForecast (ML regressors with automatic feature engineering). These are the modern forecasting backbone for practical causal explainability.</p>
+</article>
+
+<article class="entry">
+<h3>Prophet</h3>
+<div class="meta-line"><strong>Language:</strong> Python, R &nbsp;|&nbsp; <strong>License:</strong> MIT</div>
+<div class="meta-line"><a href="https://github.com/facebook/prophet">https://github.com/facebook/prophet</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>Facebook's decomposable forecasting procedure for business time series with strong seasonality, holiday effects, and changepoints. Frequently used with CausalImpact for intervention analysis. Decomposition into trend + seasonality + holiday + regressor components provides a natural bridge to attribution-based explainability.</p>
+</article>
+
+<article class="entry">
+<h3>Statsmodels</h3>
+<div class="meta-line"><strong>Language:</strong> Python &nbsp;|&nbsp; <strong>License:</strong> BSD-3-Clause</div>
+<div class="meta-line"><a href="https://github.com/statsmodels/statsmodels">https://github.com/statsmodels/statsmodels</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span></div>
+<p>The foundational library for classical econometrics in Python. Includes VAR/SVAR, VECM, impulse response functions, Granger causality tests, cointegration tests, ARIMA/SARIMAX, and unobserved components models. The VAR module's Granger causality implementation is the most widely used causal test in forecasting workflows.</p>
+</article>
+</section>
+
+<!-- SECTION 6 -->
+<section id="s6">
+<h2>6. GitHub Repositories &amp; Tools</h2>
+
+<article class="entry">
+<h3>Awesome-Causality-Algorithms</h3>
+<div class="meta-line"><a href="https://github.com/HapuHXY/awesome-causality-algorithms">https://github.com/HapuHXY/awesome-causality-algorithms</a></div>
+<div class="meta-line">⭐ ~3,200</div>
+<div class="tags"><span class="tag tag-curated-list">curated-list</span></div>
+<p>The most comprehensive curated index of causal discovery algorithms, with a dedicated "Panel Data / Time Series" section. Covers Synthetic Control Method, Synthetic DiD, CausalImpact, Time Series Deconfounder, Recurrent Marginal Structural Networks, and Causal Transformer. An essential starting point for navigating the causal-time-series landscape.</p>
+</article>
+
+<article class="entry">
+<h3>Awesome-Causal-Inference</h3>
+<div class="meta-line"><a href="https://github.com/matteocourthoud/awesome-causal-inference">https://github.com/matteocourthoud/awesome-causal-inference</a></div>
+<div class="meta-line">⭐ ~731</div>
+<div class="tags"><span class="tag tag-curated-list">curated-list</span></div>
+<p>A curated list of causal inference libraries and resources with a "Time Series Analysis" section under Python libraries. Library-focused rather than paper-focused — useful for finding tools rather than methods.</p>
+</article>
+
+<article class="entry">
+<h3>Awesome-Causal-AI</h3>
+<div class="meta-line"><a href="https://github.com/pozapas/awesome-causal-ai">https://github.com/pozapas/awesome-causal-ai</a></div>
+<div class="tags"><span class="tag tag-curated-list">curated-list</span></div>
+<p>A comprehensive collection of cutting-edge Causal AI research including Causal Transformer, CausalFormer (temporal causal discovery), and TCS (deep Bayesian dynamic survival models). Good coverage of the deep-learning-meets-causality frontier.</p>
+</article>
+
+<article class="entry">
+<h3>causalAssembly</h3>
+<div class="meta-line"><a href="https://github.com/samuelbuehler/causalAssembly">https://github.com/samuelbuehler/causalAssembly</a></div>
+<div class="meta-line"><strong>Year:</strong> 2024 (CLeaR)</div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span></div>
+<p>A benchmark generator for realistic production data from manufacturing assembly lines with ground-truth causal graphs. Generates semi-synthetic data that mimics real industrial time series while providing known causal structure for evaluation.</p>
+</article>
+
+<article class="entry">
+<h3>CausalTime</h3>
+<div class="meta-line"><a href="https://github.com/cheng996/CausalTime">GitHub</a> &nbsp;|&nbsp; <a href="https://causaltime.cc">causaltime.cc</a></div>
+<div class="meta-line"><strong>Year:</strong> 2024 (ICLR)</div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span></div>
+<p>Uses deep neural networks and normalizing flows to capture realistic dynamics from real observations, then derives ground-truth causal graphs via importance analysis. Generates versatile time-series benchmarks for causal discovery evaluation.</p>
+</article>
+
+<article class="entry">
+<h3>OCDB: Open Causal Discovery Benchmark</h3>
+<div class="meta-line"><a href="https://github.com/zhoujiayi/OCDB">https://github.com/zhoujiayi/OCDB</a></div>
+<div class="meta-line"><strong>Year:</strong> 2024</div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span></div>
+<p>A comprehensive real-data-based benchmark with flexible evaluation framework. Metrics for evaluating differences in both causal structures and causal effects. Designed to promote fair comparisons across causal discovery methods.</p>
+</article>
+
+<article class="entry">
+<h3>CauseMe Platform</h3>
+<div class="meta-line"><a href="https://github.com/causeme/causeme">GitHub</a> &nbsp;|&nbsp; <a href="https://causeme.uv.es">causeme.uv.es</a></div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span><span class="tag tag-platform">platform</span></div>
+<p>An online platform for benchmarking causal discovery methods with ground-truth datasets featuring real data challenges. Bridges causal inference experts and domain specialists across agriculture, climate, and humanitarian applications.</p>
+</article>
+
+<article class="entry">
+<h3>CausalProfiler</h3>
+<div class="meta-line"><a href="https://github.com/panispani/causal-profiler">https://github.com/panispani/causal-profiler</a></div>
+<div class="meta-line"><strong>Year:</strong> 2025</div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span></div>
+<p>A synthetic benchmark generator that samples Structural Causal Models across all three levels of Pearl's Causal Hierarchy (associational, interventional, counterfactual). Provides coverage guarantees and transparent assumptions for systematic method comparison.</p>
+</article>
+
+<article class="entry">
+<h3>IBM Causal Inference Benchmarking Framework</h3>
+<div class="meta-line"><a href="https://github.com/IBM-HRL-MLHLS/IBM-Causal-Inference-Benchmarking-Framework">https://github.com/IBM-HRL-MLHLS/IBM-Causal-Inference-Benchmarking-Framework</a></div>
+<div class="tags"><span class="tag tag-benchmark">benchmark</span></div>
+<p>A comprehensive framework for offline benchmarking of causal effect inference methods. Provides unlabeled data for prediction, labeled data for validation, ground-truth counterfactual data, and tests for scaling performance and robustness to informative censoring.</p>
+</article>
+
+<article class="entry">
+<h3>CausalAI (Salesforce) — Time Series Module</h3>
+<div class="meta-line"><a href="https://github.com/salesforce/causalai">https://github.com/salesforce/causalai</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span><span class="tag tag-repo">repo</span></div>
+<p>Salesforce's open-source causal AI library with dedicated time-series PC algorithm, Granger causality, VAR-LiNGAM implementations, and a web UI for interactive causal graph exploration.</p>
+</article>
+
+<article class="entry">
+<h3>CausalFlow</h3>
+<div class="meta-line"><a href="https://github.com/lcastri/causalflow">https://github.com/lcastri/causalflow</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span><span class="tag tag-repo">repo</span></div>
+<p>Unified framework for time-series causal discovery wrapping F-PCMCI, CAnDOIT, PCMCI/PCMCI+/LPCMCI, DYNOTEARS, TCDF, tsFCI, VarLiNGAM, and J-PCMCI+. The only library that natively handles both observational and interventional time-series data in causal discovery.</p>
+</article>
+
+<article class="entry">
+<h3>TrustworthyAI (Huawei Noah's Ark Lab)</h3>
+<div class="meta-line"><a href="https://github.com/huawei-noah/trustworthyAI">https://github.com/huawei-noah/trustworthyAI</a></div>
+<div class="tags"><span class="tag tag-tool">tool</span><span class="tag tag-repo">repo</span></div>
+<p>Huawei's comprehensive trustworthy AI toolbox including causal discovery modules (PC, GES, LiNGAM, NOTEARS) with time-series extensions. Provides benchmark datasets and evaluation scripts for causal structure learning.</p>
+</article>
+</section>
+
+<!-- SECTION 7 -->
+<section id="s7">
+<h2>7. Research Groups &amp; Key Authors</h2>
+
+<div class="sub-heading">Core Method Developers</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Researcher(s)</th><th>Affiliation</th><th>Key Contribution</th></tr></thead>
+<tbody>
+<tr><td><strong>Jakob Runge</strong></td><td>DLR / TU Berlin</td><td>PCMCI, PCMCI+, LPCMCI, Tigramite library</td></tr>
+<tr><td><strong>George Sugihara</strong></td><td>UCSD Scripps</td><td>Convergent Cross Mapping (CCM)</td></tr>
+<tr><td><strong>Ali Shojaie, Emily Fox</strong></td><td>U. Washington / Stanford</td><td>Definitive Granger causality survey (2022)</td></tr>
+<tr><td><strong>Karim Assaad et al.</strong></td><td>CNRS / Grenoble INP</td><td>Time-series causal discovery survey &amp; TPC algorithm</td></tr>
+<tr><td><strong>Kay Brodersen, Steven L. Scott</strong></td><td>Google</td><td>CausalImpact, BSTS package</td></tr>
+<tr><td><strong>Jonas Peters, Niklas Pfister</strong></td><td>ETH Zürich / U. Copenhagen</td><td>Invariant causal prediction, causal time series</td></tr>
+<tr><td><strong>Shohei Shimizu</strong></td><td>Shiga University</td><td>LiNGAM, VAR-LiNGAM, DirectLiNGAM</td></tr>
+<tr><td><strong>Biwei Huang, Kun Zhang</strong></td><td>CMU / MBZUAI</td><td>causal-learn library, causal discovery foundations</td></tr>
+<tr><td><strong>Cheng Zhang</strong> (et al.)</td><td>Microsoft Research</td><td>DoWhy, EconML ecosystem</td></tr>
+<tr><td><strong>Luca Castri</strong></td><td>U. Lincoln / U. Padua</td><td>CausalFlow, CAnDOIT</td></tr>
+<tr><td><strong>Uzma Hasan, Md. Osman Gani</strong></td><td>TMLR</td><td>Comprehensive causal discovery survey (2023)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="sub-heading">Active Research Groups</div>
+<ul style="padding-left:1.5rem;margin-bottom:1rem;">
+<li><strong>PyWhy Community (Microsoft Research):</strong> DoWhy, EconML, causal-learn — building the Python causal inference ecosystem</li>
+<li><strong>Climate Informatics / DLR (Runge group):</strong> PCMCI methods, Tigramite, climate and Earth system applications</li>
+<li><strong>UCSD (Sugihara Lab):</strong> CCM and nonlinear dynamical systems causality</li>
+<li><strong>ETH Zürich (Peters group):</strong> Invariant prediction, causal reproducibility, causal time series theory</li>
+<li><strong>UCL (Aste, Barucca group):</strong> GC-KAN, financial causality, network causal inference</li>
+<li><strong>Norwegian Computing Center (NR):</strong> shapr — conditional Shapley values for time series</li>
+<li><strong>Alan Turing Institute:</strong> Causal AI, time-series explainability, TEA techniques platform</li>
+</ul>
+</section>
+
+<!-- SECTION 8 -->
+<section id="s8">
+<h2>8. Gaps &amp; Open Problems</h2>
+
+<ol class="gaps">
+<li>
+  <strong>1. No Unified Causal Explainability Agent for Forecasting</strong>
+  While libraries exist for causal discovery (Tigramite), causal effect estimation (DoWhy/EconML), counterfactual forecasting (CausalImpact), and temporal XAI (time_interpret), <strong>no single tool or framework integrates them into a unified agent</strong> that accepts an arbitrary forecasting model and explains it to a business user through causal reasoning. Each piece exists, but the integration — the core goal of this project — is absent from the landscape.
+</li>
+<li>
+  <strong>2. Model-Agnostic Counterfactuals for Forecasting (vs. Classification)</strong>
+  Counterfactual explanation methods (MASCOTS, CACTUS, DiscoX, ACTS) are almost exclusively designed for time-series <strong>classification</strong>, not forecasting. Extending model-agnostic counterfactual generation to forecasting — where the output is a continuous future trajectory rather than a class label — is largely unexplored.
+</li>
+<li>
+  <strong>3. Business-User-Facing Causal Interfaces</strong>
+  Nearly all tools assume a technical user (data scientist, ML engineer). There is no natural-language interface that lets a business user ask "What happens to my revenue forecast if we raise prices by 5%?" and get a causally valid answer with visual and textual explanation. Bridging the gap between SCM reasoning and natural-language interaction is an open design challenge.
+</li>
+<li>
+  <strong>4. Handling Unknown Causal Structure in Practice</strong>
+  Most counterfactual forecasting methods assume either a known causal graph or sufficient data for causal discovery. In real business settings, the causal graph is rarely known, and data may be insufficient for reliable causal discovery. A practical agent needs to gracefully degrade.
+</li>
+<li>
+  <strong>5. Time Series Causality with Deep Learning Models</strong>
+  The integration of deep learning forecasting (Transformers, N-BEATS, PatchTST) with causal reasoning is nascent. Most causal methods operate on classical or linear models. Explaining a Transformer-based forecast in causal terms, or running a do-intervention through a pretrained Transformer, remains an open research problem.
+</li>
+<li>
+  <strong>6. Evaluation Metrics for Causal Explanations of Forecasts</strong>
+  There are no standardized metrics for evaluating the quality of a causal forecast explanation. Existing benchmarks evaluate causal discovery, not explanation quality.
+</li>
+<li>
+  <strong>7. Computational Scalability of Counterfactual Inference</strong>
+  Counterfactual queries over large time-series models remain computationally expensive. For arbitrary uploaded forecasting models, efficient counterfactual inference at interactive (chat) latency remains unsolved.
+</li>
+<li>
+  <strong>8. Handling Regime Changes and Non-Stationarity</strong>
+  Most causal discovery methods assume stationarity. In business forecasting, structural breaks (COVID, regulatory changes, market shocks) are the moments when causal explanations are most needed — yet they are precisely when model assumptions break.
+</li>
+<li>
+  <strong>9. Spillover Effects (SUTVA Violations)</strong>
+  Most causal methods assume SUTVA (no interference between units). In interconnected business systems — shared markets, supply chains, competitive dynamics — interventions on one unit affect others. No general-purpose tool handles this.
+</li>
+<li>
+  <strong>10. From Research to Production</strong>
+  The gap between published methods and production-ready tools is large. Many papers provide reference implementations but lack documentation, API stability, performance optimization, or integration with common ML pipelines. A practical agent needs production-hardened components that do not yet exist off-the-shelf.
+</li>
+</ol>
+</section>
+
+<footer>
+  <p>Research Survey &middot; Causal Analysis for Forecasting Model Explainability &middot; July 2026</p>
+</footer>
+
+</div>
+</body>
+</html>
